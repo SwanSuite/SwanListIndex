@@ -6,6 +6,7 @@
 //
 
 import Dispatch
+import Foundation
 import SwanCore
 import SwanListIndex
 import SwanList
@@ -61,6 +62,68 @@ struct ListIndexTests {
         #expect(byGroup.values(forKey: "a").isEmpty)
         #expect(byGroup.values(forKey: "b").isEmpty)
         #expect(byID.values(forKey: 4).isEmpty)
+    }
+
+    @Test
+    func prefixIndexTracksDuplicatesAndChangedKeys() {
+        let list = List<Record, RWLock>()
+        let first = ListElement(Record(id: 1, group: "Мар"))
+        let second = ListElement(Record(id: 2, group: "Мар"))
+        list.pushBack(first)
+        list.pushBack(second)
+        list.pushBack(Record(id: 3, group: "Мария"))
+        list.pushBack(Record(id: 4, group: ""))
+
+        let index = list.makePrefixIndex(by: \.group)
+        #expect(index.values(withPrefix: "Мар").map(\.id).sorted() == [1, 2, 3])
+        #expect(index.values(withPrefix: "").map(\.id).sorted() == [1, 2, 3, 4])
+        #expect(index.values(withPrefix: "мар").isEmpty)
+
+        list.pushFront(Record(id: 5, group: "Марта"))
+        list.modifyValue(of: first) { $0.group = "Анна" }
+        #expect(index.values(withPrefix: "Мар").map(\.id).sorted() == [2, 3, 5])
+        #expect(index.values(withPrefix: "Ан").map(\.id) == [1])
+
+        list.remove(second)
+        #expect(index.values(withPrefix: "Мар").map(\.id).sorted() == [3, 5])
+        list.remove(first)
+        #expect(index.values(withPrefix: "Ан").isEmpty)
+    }
+
+    @Test
+    func prefixIndexMatchesCanonicallyEquivalentCharactersAfterAnEdit() {
+        let list = List<String, RWLock>()
+        let element = ListElement("éclair")
+        list.pushBack(element)
+        let index = list.makePrefixIndex(by: \.self)
+
+        list.modifyValue(of: element) { $0 = "e\u{301}clair" }
+        #expect(index.values(withPrefix: "e\u{301}c") == ["éclair"])
+        #expect(index.values(withPrefix: "e").isEmpty)
+
+        list.remove(element)
+        #expect(index.values(withPrefix: "é").isEmpty)
+    }
+
+    @Test
+    func prefixIndexNormalizesKeysAndQueriesAcrossMutations() {
+        let list = List<String, RWLock>()
+        let first = ListElement("Мария")
+        list.pushBack(first)
+        let index = list.makePrefixIndex(by: \.self) {
+            $0.folding(options: .caseInsensitive, locale: Locale(identifier: "ru_RU"))
+        }
+        let second = ListElement("МАРИЯ")
+        list.pushBack(second)
+        #expect(index.values(withPrefix: "мАр").sorted() == ["МАРИЯ", "Мария"])
+
+        list.modifyValue(of: first) { $0 = "мария" }
+        #expect(index.values(withPrefix: "МАР").sorted() == ["МАРИЯ", "мария"])
+        list.modifyValue(of: first) { $0 = "Анна" }
+        #expect(index.values(withPrefix: "мар") == ["МАРИЯ"])
+        #expect(index.values(withPrefix: "АН") == ["Анна"])
+        list.remove(second)
+        #expect(index.values(withPrefix: "мар").isEmpty)
     }
 
     @Test
@@ -218,16 +281,16 @@ struct ListIndexTests {
         func makeState() {}
 
         func insert<Key: Comparable, Value>(
-            _ node: TreeNode<Key, Value, Void>, into root: TreeNode<Key, Value, Void>?,
+            _ node: BinarySearchTreeNode<Key, Value, Void>, into root: BinarySearchTreeNode<Key, Value, Void>?,
             count: Int, state: inout Void
-        ) -> TreeNode<Key, Value, Void> {
+        ) -> BinarySearchTreeNode<Key, Value, Void> {
             base.insert(node, into: root, count: count, state: &state)
         }
 
         func remove<Key: Comparable, Value>(
-            _ key: Key, from root: TreeNode<Key, Value, Void>,
+            _ key: Key, from root: BinarySearchTreeNode<Key, Value, Void>,
             count: Int, state: inout Void
-        ) -> TreeNode<Key, Value, Void>? {
+        ) -> BinarySearchTreeNode<Key, Value, Void>? {
             self.count.withLock { $0 += 1 }
             return base.remove(key, from: root, count: count, state: &state)
         }
@@ -246,9 +309,9 @@ struct ListIndexTests {
         func makeState() -> Bool { false }
 
         func insert<Key: Comparable, Value>(
-            _ node: TreeNode<Key, Value, Void>, into root: TreeNode<Key, Value, Void>?,
+            _ node: BinarySearchTreeNode<Key, Value, Void>, into root: BinarySearchTreeNode<Key, Value, Void>?,
             count: Int, state: inout Bool
-        ) -> TreeNode<Key, Value, Void> {
+        ) -> BinarySearchTreeNode<Key, Value, Void> {
             if !state {
                 state = true
                 entered.signal()
@@ -259,9 +322,9 @@ struct ListIndexTests {
         }
 
         func remove<Key: Comparable, Value>(
-            _ key: Key, from root: TreeNode<Key, Value, Void>,
+            _ key: Key, from root: BinarySearchTreeNode<Key, Value, Void>,
             count: Int, state: inout Bool
-        ) -> TreeNode<Key, Value, Void>? {
+        ) -> BinarySearchTreeNode<Key, Value, Void>? {
             var unusedState: Void = ()
             return base.remove(key, from: root, count: count, state: &unusedState)
         }

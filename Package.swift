@@ -15,7 +15,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/SwanSuite/SwanCore", from: "1.1.0"),
         .package(url: "https://github.com/SwanSuite/SwanList", from: "1.2.0"),
-        .package(url: "https://github.com/SwanSuite/SwanTree", from: "1.1.0")
+        .package(url: "https://github.com/SwanSuite/SwanTree", from: "1.2.0")
     ],
     targets: [
         .target(
