@@ -1,0 +1,55 @@
+# SwanListIndex
+
+[![Swift 6](https://img.shields.io/badge/Swift-6-52B1F4.svg)](https://www.swift.org/)
+[![Swift Package Manager](https://img.shields.io/badge/Swift_Package_Manager-compatible-52B1F4.svg)](https://www.swift.org/documentation/package-manager/)
+![Platforms](https://img.shields.io/badge/platforms-macOS_%7C_iOS_%7C_tvOS_%7C_watchOS-lightgrey.svg)
+
+[![Русский](https://img.shields.io/badge/Language-%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-52B1F4.svg)](README.ru.md)
+
+SwanListIndex is a Swift package in SwanSuite for attaching live search indexes to existing lists. It uses SwanList 1.2 or later and SwanTree 1.1 or later within their 1.x series.
+
+## Requirements
+
+Swift 6.0 or later. macOS 13, iOS 16, tvOS 16, or watchOS 9 or later.
+
+## Installation
+
+Add the package in Xcode and link `SwanListIndex`, or add it to your Swift package dependencies.
+
+```swift
+.package(url: "https://github.com/SwanSuite/SwanListIndex", from: "1.0.0")
+```
+
+## Index an existing list
+
+Import SwanList and SwanListIndex to index any `Comparable & Sendable` field of a `List`. Keep the returned index alive for as long as it is needed. Several indexes can track different fields of the same list.
+
+```swift
+import SwanCore
+import SwanListIndex
+import SwanList
+
+struct Person: Sendable {
+    let id: Int
+    var name: String
+}
+
+let people = List<Person, RWLock>()
+let person = ListElement(Person(id: 1, name: "Anna"))
+people.pushBack(person)
+
+let byID = people.makeIndex(by: \.id)
+let byName = people.makeIndex(by: \.name)
+people.modifyValue(of: person) { $0.name = "Maria" }
+
+let updated = byID.firstValue(forKey: 1)
+let matches = byName.values(forKey: "Maria")
+```
+
+A unique field value uses a single list element reference. On the first collision, the index allocates a buffer with a requested minimum of two slots. When only one match remains, the group returns to a single reference. Matches for the same key have unspecified order.
+
+Use `firstValue(forKey:)` when you only need one match, such as a lookup by ID.
+
+List mutations update each attached index synchronously before releasing the list's write lock. Indexed lookups therefore see either the state before a mutation or the state after it. Creating an index registers it and builds its tree synchronously under a single list read lock. A lookup reads the indexed values under the list's read lock. The tree locks itself while searching or rebalancing.
+
+Use `modifyValue(of:_:)` for edits to indexed fields, including edits to reference-type payloads. Direct changes to elements, links, or indexed fields bypass the index. Indexed getters run under the list's lock and must not reenter it.
