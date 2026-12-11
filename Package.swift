@@ -4,8 +4,15 @@ import PackageDescription
 
 let package = Package(
     name: "SwanListIndex",
-    platforms: [.macOS(.v13), .iOS(.v16), .tvOS(.v16), .watchOS(.v9)],
-    products: [.library(name: "SwanListIndex", targets: ["SwanListIndex"])],
+    platforms: [
+        .macOS(.v13),
+        .iOS(.v16),
+        .tvOS(.v16),
+        .watchOS(.v9)
+    ],
+    products: [
+        .library(name: "SwanListIndex", targets: ["SwanListIndex"])
+    ],
     dependencies: [
         .package(url: "https://github.com/SwanSuite/SwanCore", from: "1.1.0"),
         .package(url: "https://github.com/SwanSuite/SwanList", from: "1.2.0"),
