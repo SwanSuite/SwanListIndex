@@ -1,16 +1,25 @@
 # SwanListIndex
 
-[![Swift 6](https://img.shields.io/badge/Swift-6-52B1F4.svg)](https://www.swift.org/)
+SwanListIndex is a Swift package in SwanSuite for attaching live search indexes to existing lists. It uses SwanList 1.2 or later and SwanTree 1.2 or later within their 1.x series.
+
+[![Swift 6](https://img.shields.io/badge/Swift-6-F49124.svg)](https://www.swift.org/)
 [![Swift Package Manager](https://img.shields.io/badge/Swift_Package_Manager-compatible-52B1F4.svg)](https://www.swift.org/documentation/package-manager/)
-![Platforms](https://img.shields.io/badge/platforms-macOS_%7C_iOS_%7C_tvOS_%7C_watchOS-lightgrey.svg)
+[![Platforms](https://img.shields.io/badge/platforms-macOS_%7C_iOS_%7C_tvOS_%7C_watchOS-52B1F4.svg)](#requirements)
+![Repository Size](https://img.shields.io/github/repo-size/SwanSuite/SwanListIndex?color=lightgray)
+[![GitHub release](https://img.shields.io/github/v/release/SwanSuite/SwanListIndex?color=52B1F4)](https://github.com/SwanSuite/SwanListIndex/releases)
 
 [![Русский](https://img.shields.io/badge/Language-%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-52B1F4.svg)](README.ru.md)
 
-SwanListIndex is a Swift package in SwanSuite for attaching live search indexes to existing lists. It uses SwanList 1.2 or later and SwanTree 1.2 or later within their 1.x series.
-
 ## Requirements
 
-Swift 6.0 or later. macOS 13, iOS 16, tvOS 16, or watchOS 9 or later.
+Swift 6.0 or later.
+
+| Platform | Minimum version |
+| --- | ---: |
+| iOS | 16 |
+| macOS | 13 |
+| tvOS | 16 |
+| watchOS | 9 |
 
 ## Installation
 

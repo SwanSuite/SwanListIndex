@@ -1,16 +1,25 @@
 # SwanListIndex
 
-[![Swift 6](https://img.shields.io/badge/Swift-6-52B1F4.svg)](https://www.swift.org/)
+SwanListIndex — пакет Swift в составе SwanSuite для подключения живых поисковых индексов к существующим спискам. Пакет использует SwanList от 1.2 и SwanTree от 1.2 в пределах серии 1.x.
+
+[![Swift 6](https://img.shields.io/badge/Swift-6-F49124.svg)](https://www.swift.org/)
 [![Swift Package Manager](https://img.shields.io/badge/Swift_Package_Manager-compatible-52B1F4.svg)](https://www.swift.org/documentation/package-manager/)
-![Платформы](https://img.shields.io/badge/platforms-macOS_%7C_iOS_%7C_tvOS_%7C_watchOS-lightgrey.svg)
+[![Platforms](https://img.shields.io/badge/platforms-macOS_%7C_iOS_%7C_tvOS_%7C_watchOS-52B1F4.svg)](#требования)
+![Repository Size](https://img.shields.io/github/repo-size/SwanSuite/SwanListIndex?color=lightgray)
+[![GitHub release](https://img.shields.io/github/v/release/SwanSuite/SwanListIndex?color=52B1F4)](https://github.com/SwanSuite/SwanListIndex/releases)
 
 [![English](https://img.shields.io/badge/Language-English-EBAC73.svg)](README.md)
 
-SwanListIndex — пакет Swift в составе SwanSuite для подключения живых поисковых индексов к существующим спискам. Пакет использует SwanList от 1.2 и SwanTree от 1.2 в пределах серии 1.x.
-
 ## Требования
 
-Swift 6.0 или новее. macOS 13, iOS 16, tvOS 16 или watchOS 9 и новее.
+Swift 6.0 или новее.
+
+| Платформа | Минимальная версия |
+| --- | ---: |
+| iOS | 16 |
+| macOS | 13 |
+| tvOS | 16 |
+| watchOS | 9 |
 
 ## Подключение
 
